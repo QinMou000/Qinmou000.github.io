@@ -41,3 +41,10 @@ valine:
 
 highlight:
   enable: true
+
+# 页边花园：florilegium 生成的程序化植物，长在文章左侧的留白里。
+# 一个年份就是一个种子（同一年共享一批物种，跨年整批换掉）；
+# 帧图在 source/img/garden 下，按年份分目录，点击按钮后才下载。
+garden:
+  enable: true
+  years: [2024, 2025, 2026]

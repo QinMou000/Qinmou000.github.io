@@ -9,3 +9,6 @@ _multiconfig.yml
 .claude/
 .Codex/
 preview/
+/build/
+# florilegium 的发布包按需下载到这里，见 tools/florilegium/README.md
+/tools/florilegium/pkg/

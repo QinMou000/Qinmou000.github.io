@@ -1,0 +1,143 @@
+// 页边花园：florilegium 按年份种子生成的植物，长在文章左侧的留白里。
+// 帧图按需加载，未点击按钮时容器是空的，页面保持原来的干净状态。
+
+.post-garden {
+    position: fixed;
+    left: 0;
+    // 上边界由脚本对齐到导航分隔线，这里只是没有脚本时的兜底值。
+    top: 64px;
+    bottom: 0;
+    // Stylus 会把 min() 当成自己的函数算掉，这里用 width + max-width 表达上限。
+    width: 21vw;
+    max-width: 340px;
+    // 负层级落在正文和毛玻璃卡片之下、页面背景之上，和 .glass-ambient 同层。
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.post-garden img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    // 帧图是 90×300 的竖条，等比放进留白，靠左下角对齐。
+    object-fit: contain;
+    object-position: left bottom;
+    opacity: 0;
+    will-change: opacity;
+    // 0.11s 和 garden.js 里的 FADE 一致；太长会和新的一帧叠成两层半透明。
+    transition: opacity 0.11s linear;
+}
+
+.post-garden img.is-on {
+    opacity: 1;
+}
+
+.garden-button {
+    position: fixed;
+    left: 26px;
+    bottom: 26px;
+    z-index: 20;
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 11px 18px 12px 16px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 999px;
+    background-color: rgba(255, 255, 255, 0.045);
+    -webkit-backdrop-filter: blur(14px) saturate(120%);
+    backdrop-filter: blur(14px) saturate(120%);
+    box-shadow:
+        0 10px 30px rgba(0, 0, 0, 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    color: #cfd6e4;
+    font-family: inherit;
+    font-size: 13px;
+    line-height: 1;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    transition:
+        color 0.25s ease,
+        border-color 0.25s ease,
+        background-color 0.25s ease,
+        transform 0.25s ease,
+        opacity 0.28s ease;
+}
+
+.garden-button:hover {
+    color: #fff;
+    border-color: rgba(255, 255, 255, 0.34);
+    background-color: rgba(255, 255, 255, 0.08);
+    transform: translateY(-1px);
+}
+
+.garden-button:focus-visible {
+    outline: 2px solid #a8c2e2;
+    outline-offset: 3px;
+}
+
+// 点过之后退场；脚本在过渡结束后再用 hidden 移出无障碍树。
+.garden-button.is-gone {
+    opacity: 0;
+    transform: translateY(6px);
+    pointer-events: none;
+}
+
+// 作者样式里的 display 会盖掉 [hidden] 的默认值，这里显式收起来。
+.garden-button[hidden] {
+    display: none;
+}
+
+.garden-button-icon {
+    font-size: 14px;
+    line-height: 1;
+    color: #a8c2e2;
+}
+
+// 浅色主题：按钮改成纸面上的深色小字，花园换成德尔夫特蓝那一套。
+.bg_while .garden-button {
+    border-color: rgba(20, 30, 45, 0.14);
+    background-color: rgba(255, 255, 255, 0.6);
+    box-shadow:
+        0 10px 26px rgba(20, 30, 45, 0.12),
+        inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    color: #4f5b70;
+}
+
+.bg_while .garden-button:hover {
+    border-color: rgba(20, 30, 45, 0.26);
+    background-color: #fff;
+    color: #222b38;
+}
+
+.bg_while .garden-button:focus-visible {
+    outline-color: #2456c4;
+}
+
+.bg_while .garden-button-icon {
+    color: #2456c4;
+}
+
+// 留白放不下花园时（和目录隐藏的断点一致）连按钮一起收起来。
+@media screen and (max-width: 1200px) {
+    .post-garden,
+    .garden-button {
+        display: none;
+    }
+}
+
+@media print {
+    .post-garden,
+    .garden-button {
+        display: none;
+    }
+}
+
+// 系统要求减少动态效果时不做帧间淡化，直接切换。
+@media (prefers-reduced-motion: reduce) {
+    .post-garden img,
+    .garden-button {
+        transition: none;
+    }
+}

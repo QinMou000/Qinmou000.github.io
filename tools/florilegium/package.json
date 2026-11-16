@@ -1,0 +1,10 @@
+{
+  "name": "florilegium-tools",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Generate the page-margin garden frames the blog serves (see README.md).",
+  "type": "commonjs",
+  "dependencies": {
+    "@resvg/resvg-js": "^2.6.2"
+  }
+}

@@ -17,11 +17,24 @@
 
     // 与 js.js 生成目录的规则一致：正文含 H2–H6 才会出现目录。
     var hasPostToc = /<h[2-6][\s>]/i.test(articleContent);
+
+    // 页边花园：按文章年份取种子；关闭或缺少帧图时整块不出现。
+    var garden = gardenFor(page);
 %>
 
 <%- partial('_partial/nav', { themeToggleInToc: hasPostToc }) %>
 
 <div class="glass-ambient" aria-hidden="true"></div>
+
+<% if (garden) { %>
+<% // 装饰层，不含文本；帧图在点击按钮后才开始下载。 %>
+<div class="post-garden" id="post-garden"
+     data-frames="<%= garden.frames %>"
+     data-dark="<%= garden.dark %>"
+     data-light="<%= garden.light %>"
+     data-seed="<%= garden.year %>"
+     aria-hidden="true"></div>
+<% } %>
 
 <div class="hd post-page posts">
     <div class="post-shell">
@@ -65,3 +78,12 @@
     </div>
     <nav class="post-toc-nav" id="post-toc-nav"></nav>
 </aside>
+
+<% if (garden) { %>
+<% // 悬浮按钮：点击后左侧留白里的花园开始生长，按钮随即退场；悬停标题里带上这一年的种子。 %>
+<button class="garden-button" id="garden-button" type="button"
+        title="种子 <%= garden.year %>：这一年长出的植物">
+    <span class="garden-button-icon" aria-hidden="true">✿</span>
+    <span class="garden-button-label">Button</span>
+</button>
+<% } %>
