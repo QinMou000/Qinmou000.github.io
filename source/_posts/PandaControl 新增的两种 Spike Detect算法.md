@@ -1,11 +1,11 @@
 ---
-title: PandaControl 新增的两种 Spike 检测算法
+title: PandaControl 新增的两种 Spike Detect算法
 date: 2026-12-14
 categories:
   - 算法
 ---
 
-# PandaControl 新增的两种 Spike 检测算法
+# PandaControl 新增的两种 Spike Detect算法
 
 ![](https://raw.githubusercontent.com/QinMou000/pic/main/f265f45d-7711-45d5-a999-7cc6eedc51cf.png)
 
