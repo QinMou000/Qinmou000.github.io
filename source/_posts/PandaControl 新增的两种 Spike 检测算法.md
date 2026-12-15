@@ -7,6 +7,8 @@ categories:
 
 # PandaControl 新增的两种 Spike 检测算法
 
+![](https://raw.githubusercontent.com/QinMou000/pic/main/f265f45d-7711-45d5-a999-7cc6eedc51cf.png)
+
 把一个最低点为 −70 µV 的脉冲送进检测器，程序算出了一条 −96.94 µV 的阈值线。脉冲没能越过它。换成当前版本，同一段数据、同一个 `−5.0` 倍数，阈值变成了 −62.74 µV，事件被检出了。
 
 两次用的都是 MAD。区别在于，第一版只看当前 128 个采样点
