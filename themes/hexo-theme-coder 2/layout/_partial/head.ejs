@@ -15,6 +15,40 @@
     <title><%= pageTitle %></title>
     <meta name="description" content="<%- pageDescription %>">
     <meta name="keywords" content="<%- pageKeywords %>">
+    <% if (typeof swarmPreload !== 'undefined' && swarmPreload) { %>
+    <% // 首屏防闪：在页面内容出现前先盖一层与蜂群空白层同色的遮罩；开关关闭或减少动态效果时不启用。 %>
+    <style>
+        html.swarm-precover-on { background-color: #000; }
+        html.swarm-precover-on.swarm-precover-light { background-color: #f6f7fb; }
+        #swarm-precover { display: none; position: fixed; inset: 0; z-index: 2147483000; align-items: center; justify-content: center; background-color: #000; pointer-events: auto; }
+        html.swarm-precover-on #swarm-precover { display: flex; }
+        html.swarm-precover-light #swarm-precover { background-color: #f6f7fb; }
+        #swarm-precover .swarm-precover-mono { width: 60px; height: 60px; border-radius: 16px; background: #D7DADE; color: #fff; font: 700 30px/60px Inter, system-ui, sans-serif; text-align: center; transition: opacity 0.2s ease; }
+        #swarm-precover.has-img .swarm-precover-mono { opacity: 0; }
+        #swarm-precover img { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 60px; height: 60px; object-fit: contain; filter: grayscale(1); opacity: 0; border-radius: 14px; transition: opacity 0.2s ease; }
+        #swarm-precover img.is-loaded { opacity: 0.42; }
+    </style>
+    <script>
+        (function () {
+            try {
+                if (localStorage.getItem("swarmAuto") === "0") return;
+                if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+                var root = document.documentElement;
+                var savedStyle = localStorage.getItem("style");
+                if (savedStyle === "white" || (savedStyle === null && "<%= theme.style %>" === "white")) root.classList.add("swarm-precover-light");
+                root.classList.add("swarm-precover-on");
+                window.__swarmPrecoverTimer = window.setTimeout(function () {
+                    root.classList.remove("swarm-precover-on");
+                }, 12000);
+                window.addEventListener("load", function () {
+                    window.setTimeout(function () {
+                        if (document.visibilityState === "visible") root.classList.remove("swarm-precover-on");
+                    }, 3000);
+                }, { once: true });
+            } catch (_) {}
+        })();
+    </script>
+    <% } %>
     <% // 代码配色由主题样式统一管理，避免旧暗色高亮覆盖浅色主题。 %>
     <%- css('libs/font-awesome/css/font-awesome.min.css') %>
     <%- css('libs/katex/katex.min.css') %>

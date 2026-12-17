@@ -48,3 +48,19 @@ highlight:
 garden:
   enable: true
   years: [2024, 2025, 2026]
+
+# 蜂群重建（Swarm Rebuild）：只在首页、分类总览、分类归档与最近更新页加载并自动播放。
+# 文章正文、404、标签页和归档页不会加载该脚本，正文阅读不受影响。
+# auto 设为 false 时不再自动播放，可按 Alt+Shift+S 手动开始（与上游扩展一致）。
+# sound 默认 false 静音，按 M 开启（显示工具栏时也可点喇叭）；设为 true 则沿用上游默认，用户首次点击或按键后出声。
+# category_archives 设为 false 时分类归档页也不启用。
+# show_controls 默认 false：不显示底部进度/控制栏；设为 true 可恢复上游完整工具栏。
+# auto_live 默认 true：构建完成，或停在“等待继续滚动”超过约 1.6 秒时，自动淡出回真实页面，无需点 Go live。
+# 若想保留上游的 Go live / Replay 手动模式，可同时设 show_controls: true、auto_live: false。
+swarm:
+  enable: true
+  auto: true
+  sound: false
+  category_archives: true
+  show_controls: false
+  auto_live: true

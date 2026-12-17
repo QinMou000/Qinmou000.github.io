@@ -1,9 +1,28 @@
+<%
+    // 蜂群重建只在首页、分类总览、分类归档、最近更新页加载；文章正文、404、标签与归档页不加载。
+    // 注意：/updates/ 由 scripts/recent-updates.js 自定义生成，layout 是路由级配置，不会写进 page，
+    // 所以用物理路径 updates/index.html 判定；/categories/ 是普通 Page，layout 来自 frontmatter。
+    var swarmConfig = theme.swarm || {};
+    var swarmIsTargetPage = is_home()
+        || (is_page() && page.layout === 'categories')
+        || (page && (page.layout === 'updates' || page.path === 'updates/index.html'))
+        || (swarmConfig.category_archives !== false && is_category());
+    var shouldLoadSwarm = swarmConfig.enable !== false && swarmIsTargetPage;
+    // auto 开启时提前在 head 铺一层与空白层同色的遮罩，避免首屏先闪一下完整页面；具体启停由前端按本地开关决定。
+    var swarmPreload = shouldLoadSwarm && swarmConfig.auto !== false;
+%>
 <!DOCTYPE html>
 <html lang="zh">
-<%- partial('_partial/head') %>
+<%- partial('_partial/head', { swarmPreload: swarmPreload }) %>
 <body id="bodyx">
+    <% if (swarmPreload) { %>
+    <div id="swarm-precover" aria-hidden="true">
+        <span class="swarm-precover-mono"><%= (theme.logo_title || config.title || '?').trim().charAt(0) %></span>
+        <img src="<%= url_for(theme.favicon) %>" alt="" width="60" height="60" onload="if (this.parentNode) this.parentNode.classList.add('has-img'); this.classList.add('is-loaded')" onerror="this.remove()">
+    </div>
+    <% } %>
     <%- body %>
-    <%- partial('_partial/footer') %>
+    <%- partial('_partial/footer', { swarmConfig: swarmConfig, shouldLoadSwarm: shouldLoadSwarm }) %>
     <script type="text/javascript" color="173,174,173" opacity="0.35" zIndex="-2" count="60" src="<%- url_for('/js/canvas-nest.min.js') %>"></script>
 </body>
 </html>

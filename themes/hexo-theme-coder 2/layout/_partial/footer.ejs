@@ -1,10 +1,21 @@
 <%
     var shouldLoadValine = theme.valine.enable && page.comments;
     var currentYear = new Date().getFullYear();
+    // swarmConfig / shouldLoadSwarm 由 layout.ejs 统一计算后传入，避免和 head 里的首屏遮罩条件各写一份。
 %>
 <div class="footer" id="footer">
     <p>© <%= currentYear %> <%= theme.author %> · Theme By <a class="theme-author" href="https://github.com/Xunzhuo/hexo-theme-coder">Coder</a></p>
+    <% if (shouldLoadSwarm) { %>
+    <p class="footer-swarm-credit">蜂群重建来自 <a href="https://github.com/DhvanilPatel/swarm-cursors" target="_blank" rel="noopener">Swarm Rebuild</a>（Dhvanil Patel）与 <a href="https://califa.github.io/swarm-site/" target="_blank" rel="noopener">Swarm</a>（Joel Califa）</p>
+    <% } %>
 </div>
+<% if (shouldLoadSwarm) { %>
+<% // 左下角开关：与文章页 .garden-button 同位置；状态存 localStorage，关闭后切换页面不再自动重建。 %>
+<button class="swarm-toggle" id="swarm-toggle" type="button" aria-pressed="true" title="关闭自动蜂群重建（当前开启）" hidden>
+    <span class="swarm-toggle-icon" aria-hidden="true">✦</span>
+    <span class="swarm-toggle-label">蜂群：开</span>
+</button>
+<% } %>
 <input type="hidden" id="web_style" value="<%= theme.style %>">
 <% if (shouldLoadValine) { %>
 <input type="hidden" id="valine_appid" value="<%= theme.valine.appId %>">
@@ -41,4 +52,13 @@ color: #8696b1;
 color: #669bfc;
 }
 </style>
+<% } %>
+<% if (shouldLoadSwarm) { %>
+<% // 自动播放、默认声音、底部工具栏与自动回真实页面均由 data 属性传入；脚本内部等 window.load 后再启动。 %>
+<script src="<%- url_for('/js/swarm-rebuild.js') %>"
+        data-auto="<%= swarmConfig.auto === false ? '0' : '1' %>"
+        data-sound="<%= swarmConfig.sound === false ? '0' : '1' %>"
+        data-controls="<%= swarmConfig.show_controls === true ? '1' : '0' %>"
+        data-auto-live="<%= swarmConfig.auto_live === false ? '0' : '1' %>"
+        defer></script>
 <% } %>

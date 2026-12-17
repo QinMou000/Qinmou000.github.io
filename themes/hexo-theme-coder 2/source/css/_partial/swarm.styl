@@ -1,0 +1,110 @@
+// 蜂群重建开关：位置、尺寸和视觉对齐文章页左下角的 .garden-button。
+// 目标页没有花园按钮，这里单独维护；桌面端 left/bottom 26px，窄屏收小但不隐藏。
+.swarm-toggle {
+    position: fixed;
+    left: 26px;
+    bottom: 26px;
+    z-index: 40;
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 11px 18px 12px 16px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 999px;
+    background-color: rgba(255, 255, 255, 0.045);
+    -webkit-backdrop-filter: blur(14px) saturate(120%);
+    backdrop-filter: blur(14px) saturate(120%);
+    box-shadow:
+        0 10px 30px rgba(0, 0, 0, 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    color: #cfd6e4;
+    font-family: inherit;
+    font-size: 13px;
+    line-height: 1;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    transition:
+        color 0.25s ease,
+        border-color 0.25s ease,
+        background-color 0.25s ease,
+        transform 0.25s ease,
+        opacity 0.28s ease;
+}
+
+.swarm-toggle:hover {
+    color: #fff;
+    border-color: rgba(255, 255, 255, 0.34);
+    background-color: rgba(255, 255, 255, 0.08);
+    transform: translateY(-1px);
+}
+
+.swarm-toggle:focus-visible {
+    outline: 2px solid #a8c2e2;
+    outline-offset: 3px;
+}
+
+.swarm-toggle[hidden] {
+    display: none;
+}
+
+.swarm-toggle-icon {
+    font-size: 14px;
+    line-height: 1;
+    color: #a8c2e2;
+}
+
+// 关闭状态压低存在感，但仍保持可读、可点。
+.swarm-toggle[aria-pressed="false"] {
+    color: #8a93a3;
+}
+
+.swarm-toggle[aria-pressed="false"] .swarm-toggle-icon {
+    color: #6f7b8e;
+}
+
+.bg_while .swarm-toggle {
+    border-color: rgba(20, 30, 45, 0.14);
+    background-color: rgba(255, 255, 255, 0.6);
+    box-shadow:
+        0 10px 26px rgba(20, 30, 45, 0.12),
+        inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    color: #4f5b70;
+}
+
+.bg_while .swarm-toggle:hover {
+    border-color: rgba(20, 30, 45, 0.26);
+    background-color: #fff;
+    color: #222b38;
+}
+
+.bg_while .swarm-toggle:focus-visible {
+    outline-color: #2456c4;
+}
+
+.bg_while .swarm-toggle-icon {
+    color: #2456c4;
+}
+
+.bg_while .swarm-toggle[aria-pressed="false"] {
+    color: #8a94a6;
+}
+
+.bg_while .swarm-toggle[aria-pressed="false"] .swarm-toggle-icon {
+    color: #9aa6b8;
+}
+
+@media screen and (max-width: 600px) {
+    .swarm-toggle {
+        left: 14px;
+        bottom: 14px;
+        gap: 7px;
+        padding: 9px 13px 10px 12px;
+        font-size: 12px;
+    }
+}
+
+@media print {
+    .swarm-toggle {
+        display: none;
+    }
+}
