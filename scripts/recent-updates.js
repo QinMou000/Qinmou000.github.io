@@ -142,11 +142,22 @@ hexo.extend.generator.register('recent-updates', function (locals) {
   // 文章索引：git 里记录的是 source/_posts/xxx.md，用文件名与 Hexo 文章对应。
   var postBySource = {};
   var postByBaseName = {};
+  var privateSources = {};
+  var privateBaseNames = {};
 
   locals.posts.each(function (post) {
     var source = (post.source || '').replace(/\\/g, '/');
     var fullSource = source.indexOf('source/') === 0 ? source : 'source/' + source;
     var name = basename(source);
+    var isPrivate = Boolean(post && (post.private === true || post.private === 'true'));
+
+    if (isPrivate) {
+      privateSources[fullSource] = true;
+      if (name) {
+        privateBaseNames[name] = true;
+      }
+      return;
+    }
 
     postBySource[fullSource] = post;
     if (name && !postByBaseName[name]) {
@@ -185,7 +196,15 @@ hexo.extend.generator.register('recent-updates', function (locals) {
 
     commits = parseLog(output).map(function (commit) {
       var changedAt = moment(commit.iso);
-      var files = commit.files.map(function (file) {
+      var visibleFiles = commit.files.filter(function (file) {
+        return !privateSources[file.path] && !privateBaseNames[basename(file.path)];
+      });
+
+      if (!visibleFiles.length) {
+        return null;
+      }
+
+      var files = visibleFiles.map(function (file) {
         var post = postBySource[file.path] || postByBaseName[basename(file.path)];
         var added = file.added;
         var deleted = file.deleted;
@@ -230,7 +249,7 @@ hexo.extend.generator.register('recent-updates', function (locals) {
         deleted: deletedTotal,
         commitUrl: repoUrl ? repoUrl + '/commit/' + commit.hash : ''
       };
-    });
+    }).filter(Boolean);
   } catch (err) {
     hexo.log.warn('[recent-updates] 读取 git 提交历史失败：' + (err && err.message ? err.message : err));
 

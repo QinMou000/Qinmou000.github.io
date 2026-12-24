@@ -17,6 +17,10 @@
     var uncategorizedPath = url_for(config.category_dir + '/' + config.default_category + '/');
 
     site.posts.sort('date', -1).each(function (post) {
+        if (post && (post.private === true || post.private === 'true')) {
+            return;
+        }
+
         var categories = post.categories && typeof post.categories.toArray === 'function'
             ? post.categories.toArray()
             : [];

@@ -1,6 +1,21 @@
+<%
+    var isHomeView = is_home();
+    var publicPosts = [];
+    var privatePosts = [];
+
+    page.posts.each(function (post) {
+        if (post && (post.private === true || post.private === 'true')) {
+            if (isHomeView) {
+                privatePosts.push(post);
+            }
+            return;
+        }
+        publicPosts.push(post);
+    });
+%>
 <div class="hd home-hero logodiv">
     <div class="home-hero-avatar">
-        <%- image_tag(theme.gender,{class: 'logopng', alt: 'logo'}) %>
+        <img src="<%- url_for(theme.gender) %>" class="logopng" alt="logo" draggable="false"<%- isHomeView ? ' data-private-unlock-avatar' : '' %>>
     </div>
     <div class="home-hero-copy">
         <p class="logot home-hero-title">
@@ -16,11 +31,52 @@
 <%- partial('_partial/nav') %>
 
 <div class="hd home-index">
+    <% if (isHomeView) { %>
+    <section class="home-private-section" data-home-private-section data-swarm-skip hidden>
+        <div class="home-private-header">
+            <div class="titlex home-year-title home-private-title">
+                <p><span class="home-year-line home-private-line"></span><span>私密</span></p>
+            </div>
+            <button class="home-private-lock" type="button" data-home-private-lock>收起</button>
+        </div>
+        <% if (privatePosts.length) { %>
+        <div class="home-year-posts home-private-posts">
+            <% var privateUncategorizedKey = '未分类'; %>
+            <% privatePosts.forEach(function (post) { %>
+                <%
+                    var privateCategories = post.categories && typeof post.categories.toArray === 'function'
+                        ? post.categories.toArray()
+                        : [];
+                    var privateTopCategory = privateCategories.length ? privateCategories[0].name : privateUncategorizedKey;
+                %>
+                <a class="flink home-post-link home-private-link" href="<%- url_for(post.path) %>">
+                    <div class="list home-post-item">
+                        <div class="postname home-post-name">
+                            <%= post.title %>
+                        </div>
+                        <div class="posttime home-post-time">
+                            <span class="home-post-category"><%= privateTopCategory %></span>
+                            <span class="home-post-time-separator">·</span>
+                            <%- full_date(post.date, 'YYYY-MM-DD') %>
+                        </div>
+                        <div class="clear"></div>
+                    </div>
+                </a>
+            <% }) %>
+        </div>
+        <% } else { %>
+        <div class="home-private-empty">
+            暂无私密文章，在文章 frontmatter 中添加 <code>private: true</code> 即可收录到此处。
+        </div>
+        <% } %>
+    </section>
+    <% } %>
+
     <div class="home-posts-panel" data-home-posts-panel data-page-size="18">
         <% var uncategorizedKey = '未分类'; %>
         <% var last; %>
         <% var hasOpenYearSection = false; %>
-        <% page.posts.each(function (post, index) { %>
+        <% publicPosts.forEach(function (post, index) { %>
             <%
                 var categories = post.categories && typeof post.categories.toArray === 'function'
                     ? post.categories.toArray()
@@ -53,7 +109,7 @@
                     <div class="clear"></div>
                 </div>
             </a>
-            <% if (index === page.posts.length - 1 && hasOpenYearSection) { %>
+            <% if (index === publicPosts.length - 1 && hasOpenYearSection) { %>
                     </div>
                 </section>
             <% } %>
@@ -120,3 +176,154 @@
         renderPosts();
     })();
 </script>
+
+<% if (isHomeView) { %>
+<script>
+    (function () {
+        var avatar = document.querySelector('[data-private-unlock-avatar]');
+        var privateSection = document.querySelector('[data-home-private-section]');
+        var lockButton = document.querySelector('[data-home-private-lock]');
+
+        if (!avatar || !privateSection) {
+            return;
+        }
+
+        // head.png (736x736) 画面右侧眼睛蓝色瞳孔的归一化坐标（相对图片实际绘制 content-box）
+        var PUPIL_U = 0.948;
+        var PUPIL_V = 0.358;
+        var PUPIL_RADIUS_U = 0.088;
+        var PUPIL_RADIUS_V = 0.095;
+        var REQUIRED_CLICKS = 3;
+        var CLICK_WINDOW_MS = 1200;
+        var STORAGE_KEY = 'blogPrivateUnlocked';
+
+        var clickCount = 0;
+        var resetTimer = null;
+        var pulseTimer = null;
+
+        function readUnlockedState() {
+            try {
+                return window.sessionStorage.getItem(STORAGE_KEY) === '1';
+            } catch (err) {
+                return false;
+            }
+        }
+
+        function writeUnlockedState(unlocked) {
+            try {
+                if (unlocked) {
+                    window.sessionStorage.setItem(STORAGE_KEY, '1');
+                } else {
+                    window.sessionStorage.removeItem(STORAGE_KEY);
+                }
+            } catch (err) {
+                // 隐私模式或禁用存储时忽略持久化失败。
+            }
+        }
+
+        function setUnlocked(unlocked, withFeedback) {
+            privateSection.hidden = !unlocked;
+            writeUnlockedState(unlocked);
+
+            if (withFeedback) {
+                avatar.classList.remove('is-private-pulse');
+                // 触发重排，确保连续切换时微光动画能够重播。
+                void avatar.offsetWidth;
+                avatar.classList.add('is-private-pulse');
+                window.clearTimeout(pulseTimer);
+                pulseTimer = window.setTimeout(function () {
+                    avatar.classList.remove('is-private-pulse');
+                }, 650);
+            }
+        }
+
+        function getImageContentRect(img) {
+            var rect = img.getBoundingClientRect();
+            if (!rect.width || !rect.height) {
+                return null;
+            }
+
+            var style = window.getComputedStyle(img);
+            var borderLeft = parseFloat(style.borderLeftWidth) || 0;
+            var borderRight = parseFloat(style.borderRightWidth) || 0;
+            var borderTop = parseFloat(style.borderTopWidth) || 0;
+            var borderBottom = parseFloat(style.borderBottomWidth) || 0;
+            var paddingLeft = parseFloat(style.paddingLeft) || 0;
+            var paddingRight = parseFloat(style.paddingRight) || 0;
+            var paddingTop = parseFloat(style.paddingTop) || 0;
+            var paddingBottom = parseFloat(style.paddingBottom) || 0;
+
+            var scaleX = img.offsetWidth ? rect.width / img.offsetWidth : 1;
+            var scaleY = img.offsetHeight ? rect.height / img.offsetHeight : 1;
+
+            var left = rect.left + (borderLeft + paddingLeft) * scaleX;
+            var top = rect.top + (borderTop + paddingTop) * scaleY;
+            var width = rect.width - (borderLeft + borderRight + paddingLeft + paddingRight) * scaleX;
+            var height = rect.height - (borderTop + borderBottom + paddingTop + paddingBottom) * scaleY;
+
+            if (width <= 0 || height <= 0) {
+                return null;
+            }
+
+            return {
+                left: left,
+                top: top,
+                width: width,
+                height: height
+            };
+        }
+
+        function isPointInRightPupil(clientX, clientY) {
+            var box = getImageContentRect(avatar);
+            if (!box) {
+                return false;
+            }
+
+            var centerX = box.left + box.width * PUPIL_U;
+            var centerY = box.top + box.height * PUPIL_V;
+            var rx = Math.max(box.width * PUPIL_RADIUS_U, Math.min(7, box.width * 0.12));
+            var ry = Math.max(box.height * PUPIL_RADIUS_V, Math.min(7, box.height * 0.12));
+
+            var dx = (clientX - centerX) / rx;
+            var dy = (clientY - centerY) / ry;
+
+            return (dx * dx + dy * dy) <= 1;
+        }
+
+        function resetClicks() {
+            clickCount = 0;
+            window.clearTimeout(resetTimer);
+            resetTimer = null;
+        }
+
+        avatar.addEventListener('click', function (event) {
+            if (!isPointInRightPupil(event.clientX, event.clientY)) {
+                resetClicks();
+                return;
+            }
+
+            clickCount += 1;
+            window.clearTimeout(resetTimer);
+
+            if (clickCount >= REQUIRED_CLICKS) {
+                resetClicks();
+                setUnlocked(privateSection.hidden, true);
+                return;
+            }
+
+            resetTimer = window.setTimeout(resetClicks, CLICK_WINDOW_MS);
+        });
+
+        if (lockButton) {
+            lockButton.addEventListener('click', function () {
+                resetClicks();
+                setUnlocked(false, false);
+            });
+        }
+
+        if (readUnlockedState()) {
+            setUnlocked(true, false);
+        }
+    })();
+</script>
+<% } %>
